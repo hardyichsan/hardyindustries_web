@@ -1,28 +1,26 @@
 import Link from 'next/link'
-import { getCategory } from '@/data/seed'
 import { levels, ui } from '@/lib/dictionary'
 import { DEFAULT_LOCALE as loc, tr } from '@/lib/i18n'
 import type { Project } from '@/lib/types'
-import { ProjectArt } from './ProjectArt'
+import { Photo } from './Media'
 
 export function ProjectCard({ project: p, big = false, variant = 0 }: { project: Project; big?: boolean; variant?: number }) {
-  const cat = getCategory(p.category)
   return (
     <Link className={`card${big ? ' big' : ''}`} href={`/projects/${p.slug}`}>
       <div className="ph">
-        <ProjectArt kind={p.art} variant={variant} label={tr(p.title, loc)} />
+        <Photo image={p.cover} art={p.art} variant={variant} label={p.title} />
         <div className="ov">
-          <span>{p.platform} · {tr(levels[p.level], loc)}</span>
+          <span>{[p.platform, tr(levels[p.level], loc)].filter(Boolean).join(' · ')}</span>
           <b>{tr(ui.seeProject, loc)}</b>
         </div>
       </div>
       <div className="meta">
-        {cat && <span className="tag">{tr(cat.name, loc)}</span>}
+        {p.category && <span className="tag">{p.category.name}</span>}
         <span className="tag">{tr(levels[p.level], loc)}</span>
         <span className="tag">{p.version}</span>
       </div>
-      <h3>{tr(p.title, loc)}</h3>
-      <p>{tr(p.summary, loc)}</p>
+      <h3>{p.title}</h3>
+      <p>{p.summary}</p>
     </Link>
   )
 }

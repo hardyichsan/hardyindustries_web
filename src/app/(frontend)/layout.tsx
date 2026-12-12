@@ -6,6 +6,9 @@ import { DEFAULT_LOCALE } from '@/lib/i18n'
 import { site } from '@/lib/site'
 import './globals.css'
 
+/** Content comes from Postgres at request time; the build must not need a database. */
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: 'Hardy Industries: build, tutorial, dan jasa engineering', template: '%s | Hardy Industries' },

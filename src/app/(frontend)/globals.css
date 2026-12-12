@@ -57,6 +57,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:24px}
 .card{text-decoration:none;display:grid;gap:12px;align-content:start}
 .card .ph{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--deep)}
+.card .ph img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .4s}.card:hover .ph img{transform:scale(1.04)}
 .card .ph svg{width:100%;height:100%;display:block;transition:transform .4s}
 .card:hover .ph svg{transform:scale(1.04)}
 .card .meta{display:flex;gap:8px;flex-wrap:wrap}
@@ -189,3 +190,24 @@ ol.steps p{margin:4px 0 0;color:var(--mute)}
 .hero .art picture,.hero .art img{display:block}
 .video iframe{width:100%;height:100%;border:0;border-radius:12px}
 a.chip{display:inline-flex;align-items:center;text-decoration:none}
+
+/* CMS images */
+.gal figure>div img,.lb .fr img{width:100%;height:100%;object-fit:cover;display:block}
+.lb .fr img{object-fit:contain}
+.steps li img,.fig img{display:block;max-width:100%;height:auto;border-radius:10px;margin-top:12px}
+.rich h2{margin:32px 0 12px}.rich p,.rich li{font-size:17px}.rich blockquote{margin:20px 0;padding:14px 18px;border-left:4px solid var(--y);background:var(--panel)}
+.rich img{max-width:100%;height:auto;border-radius:10px}.rich a{text-decoration:underline}
+.buy{margin-left:8px;font-size:13px;white-space:nowrap}
+
+/* Hero carousel */
+.hero .slides{display:grid}
+.hero .slide{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.hero .slide.on{opacity:1;visibility:visible}
+.hero h2.h1{font-size:clamp(32px,5vw,52px);margin:0;color:#fff}@media(min-width:900px){.hero h2.h1{font-size:40px}}
+.hero-nav{position:absolute;right:max(5vw,16px);top:16px;display:flex;align-items:center;gap:10px;z-index:2}
+.hero-nav>button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.6);color:#fff;font:inherit;cursor:pointer}
+.hero-nav>button:hover{background:var(--y);color:#000;border-color:var(--y)}
+.hero-nav .dots{display:flex;gap:8px;padding:8px 10px;border-radius:99px;background:rgba(0,0,0,.6)}
+.hero-nav .dots button{width:10px;height:10px;padding:0;border-radius:50%;border:1px solid #fff;background:transparent;cursor:pointer}
+.hero-nav .dots button[aria-current=true]{background:var(--y);border-color:var(--y)}
+@media(prefers-reduced-motion:reduce){.hero .slide{transition:none}}

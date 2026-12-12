@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ProjectCard } from '@/components/ProjectCard'
-import { categories, projects } from '@/data/seed'
+import { getCategories, getProjects } from '@/lib/cms'
 import { ui } from '@/lib/dictionary'
 import { DEFAULT_LOCALE as loc, tr } from '@/lib/i18n'
 
@@ -9,8 +9,9 @@ export const metadata: Metadata = { title: 'Project' }
 
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
   const { c } = await searchParams
+  const categories = await getCategories(loc)
   const active = categories.find((x) => x.key === c)?.key
-  const list = active ? projects.filter((p) => p.category === active) : projects
+  const list = await getProjects({ locale: loc, categoryKey: active })
 
   return (
     <section className="band">
@@ -21,15 +22,16 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
           <Link className="chip" href="/projects" aria-pressed={!active}>{tr(ui.filterAll, loc)}</Link>
           {categories.map((x) => (
             <Link key={x.key} className="chip" href={`/projects?c=${x.key}`} aria-pressed={active === x.key}>
-              {tr(x.name, loc)}
+              {x.name}
             </Link>
           ))}
         </div>
         <div className="grid pg">
-          {list.map((p) => (
-            <ProjectCard key={p.slug} project={p} variant={projects.indexOf(p)} />
+          {list.map((p, i) => (
+            <ProjectCard key={p.slug} project={p} variant={i} />
           ))}
         </div>
+        {list.length === 0 && <p className="mute">{tr(ui.noProjects, loc)}</p>}
       </div>
     </section>
   )

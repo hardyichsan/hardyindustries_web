@@ -4,55 +4,50 @@ import { Fragment } from 'react'
 import { CopyButton } from '@/components/CopyButton'
 import { CtaBlock } from '@/components/CtaBlock'
 import { Gallery } from '@/components/Gallery'
-import { ProjectArt } from '@/components/ProjectArt'
 import { Toc } from '@/components/Toc'
 import { WiringDiagram } from '@/components/WiringDiagram'
-import { getCategory, getProject, projects } from '@/data/seed'
+import { Photo } from '@/components/Media'
+import { getProject } from '@/lib/cms'
 import { levels, ui } from '@/lib/dictionary'
 import { DEFAULT_LOCALE as loc, formatIDR, tr } from '@/lib/i18n'
-import { site } from '@/lib/site'
 
 type Params = { slug: string }
 
-export function generateStaticParams(): Params[] {
-  return projects.map((p) => ({ slug: p.slug }))
-}
-
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const p = getProject((await params).slug)
+  const p = await getProject((await params).slug, loc)
   if (!p) return {}
-  return { title: tr(p.title, loc), description: tr(p.summary, loc) }
+  return { title: p.title, description: p.summary, openGraph: p.cover ? { images: [p.cover.url] } : undefined }
 }
 
 export default async function ProjectPage({ params }: { params: Promise<Params> }) {
-  const p = getProject((await params).slug)
+  const p = await getProject((await params).slug, loc)
   if (!p) notFound()
-  const cat = getCategory(p.category)
+  const cat = p.category
   const t = p.tutorial
-  const idx = projects.indexOf(p)
+  const hasStory = !!(p.story.v1 || p.story.v2)
 
-  const sections = t
-    ? [
-        { id: 's-story', label: tr(ui.story, loc) },
-        { id: 's-gallery', label: tr(ui.gallery, loc) },
-        ...(t.videoUrl ? [{ id: 's-video', label: tr(ui.video, loc) }] : []),
-        { id: 's-bom', label: tr(ui.bom, loc) },
-        { id: 's-wiring', label: tr(ui.wiring, loc) },
-        { id: 's-code', label: tr(ui.code, loc) },
-        { id: 's-steps', label: tr(ui.steps, loc) },
-        { id: 's-gotchas', label: tr(ui.gotchas, loc) },
-        { id: 's-downloads', label: tr(ui.downloads, loc) },
-      ]
-    : []
-
-  const facts: [string, string][] = [
-    [tr(ui.level, loc), tr(levels[p.level], loc)],
-    [tr(ui.category, loc), cat ? tr(cat.name, loc) : ''],
-    [tr(ui.version, loc), p.version],
-    [tr(ui.platform, loc), p.platform],
-    [tr(ui.buildTime, loc), tr(p.buildTime, loc)],
-    [tr(ui.estCost, loc), p.cost],
+  const sections = [
+    ...(hasStory ? [{ id: 's-story', label: tr(ui.story, loc) }] : []),
+    ...(p.gallery.length ? [{ id: 's-gallery', label: tr(ui.gallery, loc) }] : []),
+    ...(p.videoEmbedUrl ? [{ id: 's-video', label: tr(ui.video, loc) }] : []),
+    ...(t?.bom.length ? [{ id: 's-bom', label: tr(ui.bom, loc) }] : []),
+    ...(t && (t.wiring.pins.length || t.wiring.image) ? [{ id: 's-wiring', label: tr(ui.wiring, loc) }] : []),
+    ...(t?.code.length ? [{ id: 's-code', label: tr(ui.code, loc) }] : []),
+    ...(t?.steps.length ? [{ id: 's-steps', label: tr(ui.steps, loc) }] : []),
+    ...(t?.gotchas.length ? [{ id: 's-gotchas', label: tr(ui.gotchas, loc) }] : []),
+    ...(t?.downloads.length ? [{ id: 's-downloads', label: tr(ui.downloads, loc) }] : []),
   ]
+
+  const facts = (
+    [
+      [tr(ui.level, loc), tr(levels[p.level], loc)],
+      [tr(ui.category, loc), cat?.name ?? ''],
+      [tr(ui.version, loc), p.version],
+      [tr(ui.platform, loc), p.platform],
+      [tr(ui.buildTime, loc), p.buildTime],
+      [tr(ui.estCost, loc), p.cost ? formatIDR(p.cost) : ''],
+    ] as [string, string][]
+  ).filter(([, v]) => v)
 
   const bomTotal = t?.bom.reduce((sum, b) => sum + b.price * b.qty, 0) ?? 0
 
@@ -62,149 +57,195 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
         <div className="wrap p-hero">
           <div>
             <div className="meta" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {cat && <span className="tag">{tr(cat.name, loc)}</span>}
+              {cat && <span className="tag">{cat.name}</span>}
               <span className="tag">{p.version}</span>
             </div>
-            <h1 style={{ marginTop: 14 }}>{tr(p.title, loc)}</h1>
-            <p className="mute" style={{ fontSize: 17 }}>{tr(p.summary, loc)}</p>
+            <h1 style={{ marginTop: 14 }}>{p.title}</h1>
+            <p className="mute" style={{ fontSize: 17 }}>{p.summary}</p>
+            {p.tags.length > 0 && (
+              <div className="meta" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+                {p.tags.map((x) => <span key={x} className="tag">{x}</span>)}
+              </div>
+            )}
             <div className="facts">
               {facts.map(([k, v]) => (
                 <div key={k}><small>{k}</small><b>{v}</b></div>
               ))}
             </div>
             <div className="btns">
-              <a className="btn pri" href={site.whatsapp}>{tr(ui.orderSimilar, loc)}</a>
+              <a className="btn pri" href={p.cta.whatsapp}>{tr(ui.orderSimilar, loc)}</a>
             </div>
           </div>
-          <div className="ph"><ProjectArt kind={p.art} variant={idx} label={tr(p.title, loc)} /></div>
+          <div className="ph"><Photo image={p.cover} art={p.art} variant={1} label={p.title} priority /></div>
         </div>
       </section>
 
-      {t && <Toc items={sections} />}
+      {sections.length > 0 && <Toc items={sections} />}
 
       <div className="band" style={{ paddingTop: 8 }}>
         <div className="doc">
+          {hasStory && (
+            <section id="s-story">
+              <h2>{tr(ui.story, loc)}</h2>
+              <div className="vv">
+                <div><h3>V1</h3><p>{p.story.v1}</p></div>
+                <div className="v2"><h3>{p.version}</h3><p>{p.story.v2}</p></div>
+              </div>
+            </section>
+          )}
+
+          {p.gallery.length > 0 && (
+            <section id="s-gallery">
+              <h2>{tr(ui.gallery, loc)}</h2>
+              <Gallery
+                closeLabel="Tutup"
+                items={p.gallery.map((g, i) => ({
+                  node: <Photo image={g.image} art={p.art} variant={i} label={g.caption || p.title} />,
+                  caption: g.caption,
+                }))}
+              />
+            </section>
+          )}
+
+          {p.videoEmbedUrl && (
+            <section id="s-video">
+              <h2>{tr(ui.video, loc)}</h2>
+              <div className="video">
+                <iframe src={p.videoEmbedUrl} title={p.title} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+              </div>
+            </section>
+          )}
+
           {t ? (
             <>
-              <section id="s-story">
-                <h2>{tr(ui.story, loc)}</h2>
-                <div className="vv">
-                  <div><h3>V1</h3><p>{tr(t.story.v1, loc)}</p></div>
-                  <div className="v2"><h3>{p.version}</h3><p>{tr(t.story.v2, loc)}</p></div>
-                </div>
-              </section>
-
-              <section id="s-gallery">
-                <h2>{tr(ui.gallery, loc)}</h2>
-                <Gallery
-                  closeLabel="Tutup"
-                  items={t.gallery.map((g, i) => ({
-                    node: <ProjectArt kind={g.art} variant={i} label={tr(g.caption, loc)} />,
-                    caption: tr(g.caption, loc),
-                  }))}
-                />
-              </section>
-
-              {t.videoUrl && (
-                <section id="s-video">
-                  <h2>{tr(ui.video, loc)}</h2>
-                  <div className="video">
-                    <iframe src={t.videoUrl} title={tr(p.title, loc)} loading="lazy" allowFullScreen />
+              {t.bom.length > 0 && (
+                <section id="s-bom">
+                  <h2>{tr(ui.bom, loc)}</h2>
+                  <div className="scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>{tr(ui.part, loc)}</th>
+                          <th>{tr(ui.spec, loc)}</th>
+                          <th className="n">{tr(ui.qty, loc)}</th>
+                          <th className="n">{tr(ui.price, loc)}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {t.bom.map((b, i) => (
+                          <tr key={i}>
+                            <td>
+                              {b.part}
+                              {b.buyUrl && (
+                                <a className="buy" href={b.buyUrl} target="_blank" rel="noopener noreferrer sponsored">{tr(ui.buy, loc)} &rarr;</a>
+                              )}
+                            </td>
+                            <td>{b.spec}</td>
+                            <td className="n">{b.qty}</td>
+                            <td className="n">{b.price.toLocaleString('id-ID')}</td>
+                          </tr>
+                        ))}
+                        <tr className="tbl-total">
+                          <td colSpan={3}>{tr(ui.total, loc)}</td>
+                          <td className="n">{formatIDR(bomTotal)}</td>
+                        </tr>
+                      </tbody>
+                    </table>
                   </div>
                 </section>
               )}
 
-              <section id="s-bom">
-                <h2>{tr(ui.bom, loc)}</h2>
-                <div className="scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>{tr(ui.part, loc)}</th>
-                        <th>{tr(ui.spec, loc)}</th>
-                        <th className="n">{tr(ui.qty, loc)}</th>
-                        <th className="n">{tr(ui.price, loc)}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {t.bom.map((b, i) => (
-                        <tr key={i}>
-                          <td>{tr(b.part, loc)}</td>
-                          <td>{tr(b.spec, loc)}</td>
-                          <td className="n">{b.qty}</td>
-                          <td className="n">{b.price.toLocaleString('id-ID')}</td>
-                        </tr>
-                      ))}
-                      <tr className="tbl-total">
-                        <td colSpan={3}>{tr(ui.total, loc)}</td>
-                        <td className="n">{formatIDR(bomTotal)}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </section>
+              {(t.wiring.pins.length > 0 || t.wiring.image) && (
+                <section id="s-wiring">
+                  <h2>{tr(ui.wiring, loc)}</h2>
+                  {t.wiring.image ? (
+                    <div className="fig">
+                      <Photo image={t.wiring.image} art={p.art} label={t.wiring.note || tr(ui.wiring, loc)} />
+                      {t.wiring.note && <p className="mute">{t.wiring.note}</p>}
+                    </div>
+                  ) : (
+                    // The built-in drawing is specific to ESP32 + MAX485 + sensor builds.
+                    t.wiring.pins.some((r) => /MAX485/i.test(r.to)) && (
+                      <div className="fig scroll"><WiringDiagram title={tr(ui.wiring, loc)} note={t.wiring.note} /></div>
+                    )
+                  )}
+                  {t.wiring.pins.length > 0 && (
+                    <div className="scroll" style={{ marginTop: 16 }}>
+                      <table>
+                        <thead><tr><th>{tr(ui.pin, loc)}</th><th>{tr(ui.to, loc)}</th><th>{tr(ui.fn, loc)}</th></tr></thead>
+                        <tbody>
+                          {t.wiring.pins.map((r, i) => (
+                            <tr key={i}>
+                              <td style={{ whiteSpace: 'nowrap' }}>{r.pin}</td>
+                              <td>{r.to}</td>
+                              <td>{r.fn}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              )}
 
-              <section id="s-wiring">
-                <h2>{tr(ui.wiring, loc)}</h2>
-                <div className="fig scroll"><WiringDiagram title={tr(ui.wiring, loc)} note={tr(t.wiring.note, loc)} /></div>
-                <div className="scroll" style={{ marginTop: 16 }}>
-                  <table>
-                    <thead><tr><th>{tr(ui.pin, loc)}</th><th>{tr(ui.to, loc)}</th><th>{tr(ui.fn, loc)}</th></tr></thead>
-                    <tbody>
-                      {t.wiring.pins.map((r) => (
-                        <tr key={r.pin}>
-                          <td style={{ whiteSpace: 'nowrap' }}>{r.pin}</td>
-                          <td>{r.to}</td>
-                          <td>{tr(r.fn, loc)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-
-              <section id="s-code">
-                <h2>{tr(ui.code, loc)}</h2>
-                <div className="codeh">
-                  <code>{t.code.filename}</code>
-                  <CopyButton text={t.code.source} label={tr(ui.copy, loc)} doneLabel={tr(ui.copied, loc)} />
-                </div>
-                <pre><code>{t.code.source}</code></pre>
-              </section>
-
-              <section id="s-steps">
-                <h2>{tr(ui.steps, loc)}</h2>
-                <ol className="steps">
-                  {t.steps.map((s, i) => (
-                    <li key={i}>
-                      <div><h3>{tr(s.title, loc)}</h3><p>{tr(s.body, loc)}</p></div>
-                    </li>
+              {t.code.length > 0 && (
+                <section id="s-code">
+                  <h2>{tr(ui.code, loc)}</h2>
+                  {t.code.map((f, i) => (
+                    <div key={i} style={{ marginTop: i ? 20 : 0 }}>
+                      <div className="codeh">
+                        <code>{f.filename}</code>
+                        <CopyButton text={f.source} label={tr(ui.copy, loc)} doneLabel={tr(ui.copied, loc)} />
+                      </div>
+                      <pre><code>{f.source}</code></pre>
+                    </div>
                   ))}
-                </ol>
-              </section>
+                </section>
+              )}
 
-              <section id="s-gotchas">
-                <h2>{tr(ui.gotchas, loc)}</h2>
-                {t.gotchas.map((g, i) => (
-                  <Fragment key={i}>
-                    <div className="gotcha"><b>{tr(g.title, loc)}</b>{tr(g.body, loc)}</div>
-                  </Fragment>
-                ))}
-              </section>
+              {t.steps.length > 0 && (
+                <section id="s-steps">
+                  <h2>{tr(ui.steps, loc)}</h2>
+                  <ol className="steps">
+                    {t.steps.map((s, i) => (
+                      <li key={i}>
+                        <div>
+                          <h3>{s.title}</h3>
+                          <p>{s.body}</p>
+                          {s.image && <Photo image={s.image} art={p.art} label={s.title} />}
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
 
-              <section id="s-downloads">
-                <h2>{tr(ui.downloads, loc)}</h2>
-                <div className="dl">
-                  {t.downloads.map((d) => (
-                    <a key={d.name} href={d.href}>{d.name}<small>{d.size}</small></a>
+              {t.gotchas.length > 0 && (
+                <section id="s-gotchas">
+                  <h2>{tr(ui.gotchas, loc)}</h2>
+                  {t.gotchas.map((g, i) => (
+                    <Fragment key={i}>
+                      <div className="gotcha"><b>{g.title}</b>{g.body}</div>
+                    </Fragment>
                   ))}
-                </div>
-              </section>
+                </section>
+              )}
+
+              {t.downloads.length > 0 && (
+                <section id="s-downloads">
+                  <h2>{tr(ui.downloads, loc)}</h2>
+                  <div className="dl">
+                    {t.downloads.map((d, i) => (
+                      <a key={i} href={d.href} download>{d.name}<small>{d.size}</small></a>
+                    ))}
+                  </div>
+                </section>
+              )}
             </>
           ) : (
             <section><p className="mute">{tr(ui.noTutorial, loc)}</p></section>
           )}
-          <section style={{ border: 0 }}><CtaBlock /></section>
+          <section style={{ border: 0 }}><CtaBlock cta={p.cta} /></section>
         </div>
       </div>
     </>
