@@ -1,1 +1,54 @@
+/* Hardy Industries admin theme: black surfaces, yellow #FFF000 only as a fill under black text
+   or as an accent on black. Never yellow text on a light background (the admin is forced to dark). */
+:root,
+html[data-theme='dark'],
+html[data-theme='light'] {
+  --hi-yellow: #fff000;
+  --hi-yellow-hover: #ffe600;
+  --hi-black: #000;
 
+  --theme-bg: #0a0a09;
+  --theme-input-bg: #141412;
+  --theme-text: #f2f2ee;
+  --theme-border-color: #34342f;
+  --theme-elevation-0: #0a0a09;
+  --theme-elevation-50: #121210;
+  --theme-elevation-100: #1a1a17;
+  --theme-elevation-150: #262622;
+  --theme-elevation-200: #33332e;
+  --theme-elevation-300: #4a4a43;
+  --theme-elevation-400: #6b6b62;
+  --theme-elevation-500: #8c8c82;
+  --theme-elevation-600: #a9a9a0;
+  --theme-elevation-700: #c4c4bc;
+  --theme-elevation-800: #dcdcd5;
+  --theme-elevation-900: #eeeee9;
+  --theme-elevation-1000: #ffffff;
+  --font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-serif: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html { color-scheme: dark; }
+
+/* Primary buttons: yellow fill, black text. */
+.btn--style-primary {
+  --bg-color: var(--hi-yellow) !important;
+  --color: var(--hi-black) !important;
+  --hover-bg: var(--hi-yellow-hover) !important;
+  --hover-color: var(--hi-black) !important;
+  font-weight: 700;
+}
+
+/* Focus ring and active nav in brand yellow (on black). */
+:focus-visible { outline: 2px solid var(--hi-yellow); outline-offset: 2px; }
+.nav__link.active, .nav__link:hover { color: var(--hi-yellow); }
+.nav__link.active::before { background: var(--hi-yellow); }
+
+/* Login: center logo with breathing room. */
+.template-minimal .graphic-logo, .login__brand { margin-bottom: 24px; }
+
+h1, h2, h3, .doc-header__title {
+  font-family: 'Space Grotesk Variable', 'Space Grotesk', var(--font-body);
+  letter-spacing: -0.01em;
+}

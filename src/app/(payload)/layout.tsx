@@ -5,6 +5,9 @@ import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
 import React from 'react'
 
 import { importMap } from './admin/importMap.js'
+import '@fontsource-variable/inter'
+import '@fontsource-variable/space-grotesk'
+import '@fontsource/jetbrains-mono/400.css'
 import './custom.scss'
 
 type Args = { children: React.ReactNode }

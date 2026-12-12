@@ -8,6 +8,7 @@ import { DEFAULT_LOCALE, tr } from '@/lib/i18n'
 const items = [
   { href: '/', label: ui.nav.home, match: (p: string) => p === '/' },
   { href: '/projects', label: ui.nav.projects, match: (p: string) => p.startsWith('/projects') },
+  { href: '/blog', label: ui.nav.blog, match: (p: string) => p.startsWith('/blog') },
 ] as const
 
 export function NavLinks() {

@@ -67,8 +67,14 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    projects: Project;
+    posts: Post;
+    categories: Category;
+    services: Service;
+    banners: Banner;
     media: Media;
+    files: File;
+    users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -76,8 +82,14 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    services: ServicesSelect<false> | ServicesSelect<true>;
+    banners: BannersSelect<false> | BannersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    files: FilesSelect<false> | FilesSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -86,10 +98,14 @@ export interface Config {
   db: {
     defaultIDType: number;
   };
-  fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
-  locale: null;
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('id' | 'en') | ('id' | 'en')[];
+  globals: {
+    'site-settings': SiteSetting;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
+  locale: 'id' | 'en';
   widgets: {
     collections: CollectionsWidget;
   };
@@ -119,6 +135,345 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  title: string;
+  /**
+   * 1-2 kalimat, tampil di kartu dan hero.
+   */
+  summary: string;
+  /**
+   * Rasio 4:3 paling pas. Jika kosong, dipakai ilustrasi placeholder di bawah.
+   */
+  coverImage?: (number | null) | Media;
+  /**
+   * Contoh: ESP32, PETG, Akrilik 3 mm
+   */
+  platform?: string | null;
+  /**
+   * Contoh: V2. Label V2 di bagian cerita.
+   */
+  version?: string | null;
+  /**
+   * Contoh: 1 hari
+   */
+  buildTime?: string | null;
+  /**
+   * Angka saja, tanpa titik.
+   */
+  cost?: number | null;
+  storyV1?: string | null;
+  storyV2?: string | null;
+  gallery?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Tempel link YouTube biasa, contoh https://www.youtube.com/watch?v=xxxx
+   */
+  videoUrl?: string | null;
+  hasTutorial?: boolean | null;
+  bom?:
+    | {
+        part: string;
+        spec?: string | null;
+        qty: number;
+        price?: number | null;
+        store?: ('tokopedia' | 'shopee' | 'other') | null;
+        /**
+         * Jika diisi, nama komponen jadi tautan beli.
+         */
+        buyUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Contoh: 5 V dari HLK-PM01 ke VIN ESP32 dan VCC sensor
+   */
+  wiringNote?: string | null;
+  /**
+   * Jika diisi, menggantikan diagram generik.
+   */
+  wiringImage?: (number | null) | Media;
+  pins?:
+    | {
+        pin: string;
+        to: string;
+        fn?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Bisa lebih dari satu file (misal main.ino dan config.h).
+   */
+  codeFiles?:
+    | {
+        filename: string;
+        language: 'cpp' | 'python' | 'javascript' | 'go' | 'bash' | 'yaml' | 'json' | 'ini' | 'plaintext';
+        source: string;
+        id?: string | null;
+      }[]
+    | null;
+  steps?:
+    | {
+        title: string;
+        body: string;
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  gotchas?:
+    | {
+        title: string;
+        body: string;
+        id?: string | null;
+      }[]
+    | null;
+  downloads?:
+    | {
+        file: number | File;
+        /**
+         * Jika kosong, dipakai nama file.
+         */
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Teks yang sudah terisi saat pembaca membuka WhatsApp, contoh: Halo, saya tertarik dengan logger ESP32.
+   */
+  ctaWhatsappText?: string | null;
+  ctaTokopediaUrl?: string | null;
+  ctaShopeeUrl?: string | null;
+  /**
+   * Bagian URL, contoh: esp32-modbus-logger. Kosongkan untuk dibuat otomatis dari judul. Jangan diubah setelah dipublikasikan.
+   */
+  slug: string;
+  category: number | Category;
+  level: '1' | '2' | '3';
+  /**
+   * Ketik lalu Enter. Contoh: modbus, mqtt, esp32
+   */
+  tags?: string[] | null;
+  /**
+   * Dipakai jika foto sampul kosong.
+   */
+  art?: ('board' | 'print' | 'laser' | 'rack' | 'sensor' | 'jig') | null;
+  featured?: boolean | null;
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Deskripsi singkat gambar untuk aksesibilitas dan SEO.
+   */
+  alt: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumb?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    hero?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "files".
+ */
+export interface File {
+  id: number;
+  /**
+   * Opsional, tidak tampil di website.
+   */
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  name: string;
+  /**
+   * Dipakai di URL filter, contoh: iot, 3dp, laser, lab.
+   */
+  slug: string;
+  description?: string | null;
+  art?: ('board' | 'print' | 'laser' | 'rack' | 'sensor' | 'jig') | null;
+  /**
+   * Angka kecil tampil lebih dulu.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: number;
+  title: string;
+  /**
+   * Tampil di kartu dan meta description.
+   */
+  excerpt: string;
+  coverImage?: (number | null) | Media;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Bagian URL, contoh: esp32-modbus-logger. Kosongkan untuk dibuat otomatis dari judul. Jangan diubah setelah dipublikasikan.
+   */
+  slug: string;
+  publishedAt?: string | null;
+  category?: (number | null) | Category;
+  tags?: string[] | null;
+  relatedProject?: (number | null) | Project;
+  /**
+   * Dipakai jika gambar sampul kosong.
+   */
+  art?: ('board' | 'print' | 'laser' | 'rack' | 'sensor' | 'jig') | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  name: string;
+  /**
+   * Kunci unik, contoh: iot, 3dp.
+   */
+  slug: string;
+  /**
+   * Teks bebas, contoh: Rp 1.500/gram
+   */
+  price: string;
+  description?: string | null;
+  highlights?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  art?: ('board' | 'print' | 'laser' | 'rack' | 'sensor' | 'jig') | null;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Hero di halaman beranda. Yang tampil: banner aktif dengan prioritas tertinggi dan dalam rentang jadwal. Jika tidak ada, beranda memakai project unggulan.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "banners".
+ */
+export interface Banner {
+  id: number;
+  /**
+   * Hanya untuk admin, contoh: Promo akhir tahun.
+   */
+  internalName: string;
+  active?: boolean | null;
+  /**
+   * Angka lebih besar menang jika ada beberapa banner aktif.
+   */
+  priority?: number | null;
+  /**
+   * Kosong = langsung.
+   */
+  startsAt?: string | null;
+  /**
+   * Kosong = tanpa batas.
+   */
+  endsAt?: string | null;
+  /**
+   * Disarankan 1920x800 atau lebih lebar. Jika kosong, dipakai banner bawaan.
+   */
+  image?: (number | null) | Media;
+  eyebrow?: string | null;
+  heading: string;
+  body?: string | null;
+  primaryLabel?: string | null;
+  /**
+   * Contoh /projects/esp32-modbus-logger atau https://wa.me/...
+   */
+  primaryUrl?: string | null;
+  secondaryLabel?: string | null;
+  secondaryUrl?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -145,25 +500,6 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  alt: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -187,12 +523,36 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'projects';
+        value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: number | Post;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'services';
+        value: number | Service;
+      } | null)
+    | ({
+        relationTo: 'banners';
+        value: number | Banner;
       } | null)
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'files';
+        value: number | File;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -238,6 +598,237 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  title?: T;
+  summary?: T;
+  coverImage?: T;
+  platform?: T;
+  version?: T;
+  buildTime?: T;
+  cost?: T;
+  storyV1?: T;
+  storyV2?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  videoUrl?: T;
+  hasTutorial?: T;
+  bom?:
+    | T
+    | {
+        part?: T;
+        spec?: T;
+        qty?: T;
+        price?: T;
+        store?: T;
+        buyUrl?: T;
+        id?: T;
+      };
+  wiringNote?: T;
+  wiringImage?: T;
+  pins?:
+    | T
+    | {
+        pin?: T;
+        to?: T;
+        fn?: T;
+        id?: T;
+      };
+  codeFiles?:
+    | T
+    | {
+        filename?: T;
+        language?: T;
+        source?: T;
+        id?: T;
+      };
+  steps?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        image?: T;
+        id?: T;
+      };
+  gotchas?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        id?: T;
+      };
+  downloads?:
+    | T
+    | {
+        file?: T;
+        label?: T;
+        id?: T;
+      };
+  ctaWhatsappText?: T;
+  ctaTokopediaUrl?: T;
+  ctaShopeeUrl?: T;
+  slug?: T;
+  category?: T;
+  level?: T;
+  tags?: T;
+  art?: T;
+  featured?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts_select".
+ */
+export interface PostsSelect<T extends boolean = true> {
+  title?: T;
+  excerpt?: T;
+  coverImage?: T;
+  content?: T;
+  slug?: T;
+  publishedAt?: T;
+  category?: T;
+  tags?: T;
+  relatedProject?: T;
+  art?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  description?: T;
+  art?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services_select".
+ */
+export interface ServicesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  price?: T;
+  description?: T;
+  highlights?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  art?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "banners_select".
+ */
+export interface BannersSelect<T extends boolean = true> {
+  internalName?: T;
+  active?: T;
+  priority?: T;
+  startsAt?: T;
+  endsAt?: T;
+  image?: T;
+  eyebrow?: T;
+  heading?: T;
+  body?: T;
+  primaryLabel?: T;
+  primaryUrl?: T;
+  secondaryLabel?: T;
+  secondaryUrl?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumb?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        hero?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "files_select".
+ */
+export interface FilesSelect<T extends boolean = true> {
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -258,24 +849,6 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
- */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -316,6 +889,42 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  /**
+   * Format: https://wa.me/628xxxxxxxxxx (tanpa tanda + atau 0 di depan).
+   */
+  whatsappUrl?: string | null;
+  tokopediaUrl?: string | null;
+  shopeeUrl?: string | null;
+  /**
+   * Kosong = teks bawaan.
+   */
+  footerAbout?: string | null;
+  ctaTitle?: string | null;
+  ctaText?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  whatsappUrl?: T;
+  tokopediaUrl?: T;
+  shopeeUrl?: T;
+  footerAbout?: T;
+  ctaTitle?: T;
+  ctaText?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -12,3 +12,8 @@ export function tr<T>(value: L10n<T>, locale: Locale = DEFAULT_LOCALE): T {
 export function formatIDR(n: number): string {
   return 'Rp ' + n.toLocaleString('id-ID')
 }
+
+export function formatDate(iso: string | null | undefined, locale: Locale = DEFAULT_LOCALE): string {
+  if (!iso) return ''
+  return new Date(iso).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' })
+}

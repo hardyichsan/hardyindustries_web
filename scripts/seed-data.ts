@@ -1,8 +1,35 @@
-import type { Category, Project, Service, Tutorial } from '@/lib/types'
+type L10n<T = string> = { id: T; en: T }
+type ArtKind = 'board' | 'print' | 'laser' | 'rack' | 'sensor' | 'jig'
+type Category = { key: string; name: L10n; description: L10n; art: ArtKind }
+type Tutorial = {
+  story: { v1: L10n; v2: L10n }
+  gallery: { art: ArtKind; caption: L10n }[]
+  videoUrl?: string
+  bom: { part: L10n; spec: L10n; qty: number; price: number }[]
+  wiring: { pins: { pin: string; to: string; fn: L10n }[]; note: L10n }
+  code: { filename: string; language: string; source: string }
+  steps: { title: L10n; body: L10n }[]
+  gotchas: { title: L10n; body: L10n }[]
+  downloads: { name: string; size: string; href: string }[]
+}
+type Project = {
+  slug: string
+  category: string
+  art: ArtKind
+  level: 1 | 2 | 3
+  buildTime: L10n
+  cost: string
+  platform: string
+  version: string
+  title: L10n
+  summary: L10n
+  tutorial?: Tutorial
+}
+type Service = { key: string; art: ArtKind; name: L10n; price: string; description: L10n; highlights: L10n<string[]> }
 
 /**
- * Dummy content ported from the approved mockup. Phase 2 replaces this file
- * with Payload collections; the shapes in lib/types.ts are the contract.
+ * Demo content ported from the approved mockup. Used only by `npm run seed`
+ * to fill an empty database; the website itself reads from Payload.
  */
 
 export const categories: Category[] = [
@@ -282,5 +309,84 @@ export const services: Service[] = [
   },
 ]
 
-export const getCategory = (key: string) => categories.find((c) => c.key === key)
-export const getProject = (slug: string) => projects.find((p) => p.slug === slug)
+
+export type SeedPost = {
+  slug: string
+  category: string
+  art: ArtKind
+  publishedAt: string
+  related?: string
+  title: L10n
+  excerpt: L10n
+  /** [kind, text]: p paragraph, h heading, q quote */
+  body: L10n<['p' | 'h' | 'q', string][]>
+}
+
+export const posts: SeedPost[] = [
+  {
+    slug: 'modbus-tcp-vs-rtu',
+    category: 'iot',
+    art: 'board',
+    publishedAt: '2026-12-02',
+    related: 'esp32-modbus-logger',
+    title: { id: 'Kenapa kami pindah dari Modbus TCP ke RTU untuk sensor lapangan', en: 'Why we moved field sensors from Modbus TCP to RTU' },
+    excerpt: {
+      id: 'TCP terlihat lebih modern, tapi di lapangan RS485 dua kabel justru lebih tahan banting dan murah.',
+      en: 'TCP looks more modern, but in the field a two-wire RS485 bus turned out tougher and cheaper.',
+    },
+    body: {
+      id: [
+        ['p', 'Tahun lalu kami memasang 12 titik sensor suhu dan kelembapan di gudang dengan Modbus TCP. Setiap titik butuh kabel LAN, switch, dan adaptor daya sendiri. Dalam tiga bulan, empat titik mati karena konektor RJ45 berkarat.'],
+        ['h', 'Yang berubah setelah pindah ke RTU'],
+        ['p', 'Satu bus RS485 dua kabel menyambungkan 12 sensor secara daisy chain ke satu gateway ESP32. Kabel lebih sedikit, tidak ada switch, dan konektor terminal screw jauh lebih tahan lembap.'],
+        ['q', 'Pelajaran utama: untuk sensor yang jaraknya berdekatan dan datanya kecil, kesederhanaan fisik lebih penting daripada kecepatan jaringan.'],
+        ['h', 'Kapan TCP tetap lebih cocok'],
+        ['p', 'Jika perangkat sudah punya port Ethernet bawaan, butuh polling cepat di bawah 100 ms, atau tersebar di beberapa gedung yang sudah ada jaringan LAN-nya.'],
+      ],
+      en: [
+        ['p', 'Last year we installed 12 temperature and humidity points in a warehouse using Modbus TCP. Every point needed its own LAN cable, switch port and power adapter. Within three months, four points died from corroded RJ45 connectors.'],
+        ['h', 'What changed after moving to RTU'],
+        ['p', 'One two-wire RS485 bus daisy-chains all 12 sensors to a single ESP32 gateway. Less cable, no switch, and screw terminals handle humidity far better.'],
+        ['q', 'Main lesson: for closely spaced sensors with small payloads, physical simplicity beats network speed.'],
+        ['h', 'When TCP is still the better fit'],
+        ['p', 'When devices already have built-in Ethernet, need polling faster than 100 ms, or sit across buildings that already share a LAN.'],
+      ],
+    },
+  },
+  {
+    slug: 'kalibrasi-petg',
+    category: '3dp',
+    art: 'print',
+    publishedAt: '2026-11-24',
+    title: { id: 'Kalibrasi flow rate PETG: 4 setting yang paling berpengaruh', en: 'PETG flow calibration: the four settings that matter most' },
+    excerpt: { id: 'Hasil uji 30 kubus kalibrasi dengan tiga merek filamen.', en: 'Results from 30 calibration cubes across three filament brands.' },
+    body: {
+      id: [['p', 'Contoh artikel. Ganti isi ini dari admin.']],
+      en: [['p', 'Sample article. Replace this text from the admin.']],
+    },
+  },
+  {
+    slug: 'kerf-akrilik',
+    category: 'laser',
+    art: 'laser',
+    publishedAt: '2026-11-11',
+    title: { id: 'Kerf laser akrilik 3 mm vs 5 mm, hasil uji 20 potongan', en: 'Acrylic laser kerf, 3 mm vs 5 mm: results from 20 cuts' },
+    excerpt: { id: 'Berapa offset yang dipakai agar finger joint pas tanpa lem.', en: 'Which offset makes finger joints fit without glue.' },
+    body: {
+      id: [['p', 'Contoh artikel. Ganti isi ini dari admin.']],
+      en: [['p', 'Sample article. Replace this text from the admin.']],
+    },
+  },
+  {
+    slug: 'backup-homelab',
+    category: 'lab',
+    art: 'rack',
+    publishedAt: '2026-10-30',
+    title: { id: 'Strategi backup home lab yang benar-benar kami jalankan', en: 'The home lab backup routine we actually run' },
+    excerpt: { id: 'Restic, rclone, dan satu hard disk eksternal yang dirotasi tiap minggu.', en: 'Restic, rclone and one external drive rotated weekly.' },
+    body: {
+      id: [['p', 'Contoh artikel. Ganti isi ini dari admin.']],
+      en: [['p', 'Sample article. Replace this text from the admin.']],
+    },
+  },
+]

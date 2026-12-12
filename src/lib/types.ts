@@ -1,59 +1,98 @@
+import type { SerializedEditorState } from 'lexical'
+
 export type Locale = 'id' | 'en'
 
-/** Bilingual field. Phase 3 replaces this with Payload localized fields. */
+/** Bilingual UI string (see lib/dictionary.ts). Content from the CMS is already resolved to one locale. */
 export type L10n<T = string> = Record<Locale, T>
 
-export type CategoryKey = 'iot' | '3dp' | 'laser' | 'lab'
 export type ArtKind = 'board' | 'print' | 'laser' | 'rack' | 'sensor' | 'jig'
 
+export type Img = { url: string; alt: string; width?: number; height?: number }
+
 export type Category = {
-  key: CategoryKey
-  name: L10n
-  description: L10n
+  key: string
+  name: string
+  description: string
   art: ArtKind
 }
 
 export type BomItem = {
-  part: L10n
-  spec: L10n
+  part: string
+  spec: string
   qty: number
   price: number
+  buyUrl?: string
+  store?: string
 }
 
-export type PinRow = { pin: string; to: string; fn: L10n }
-
 export type Tutorial = {
-  story: { v1: L10n; v2: L10n }
-  gallery: { art: ArtKind; caption: L10n }[]
-  videoUrl?: string
   bom: BomItem[]
-  wiring: { pins: PinRow[]; note: L10n }
-  code: { filename: string; language: string; source: string }
-  steps: { title: L10n; body: L10n }[]
-  gotchas: { title: L10n; body: L10n }[]
+  wiring: { pins: { pin: string; to: string; fn: string }[]; note: string; image?: Img }
+  code: { filename: string; language: string; source: string }[]
+  steps: { title: string; body: string; image?: Img }[]
+  gotchas: { title: string; body: string }[]
   downloads: { name: string; size: string; href: string }[]
 }
 
+export type Cta = { whatsapp: string; tokopedia: string; shopee: string }
+
 export type Project = {
   slug: string
-  category: CategoryKey
+  category: Category | null
   art: ArtKind
+  cover?: Img
   level: 1 | 2 | 3
-  buildTime: L10n
-  cost: string
+  buildTime: string
+  cost: number | null
   platform: string
   version: string
-  title: L10n
-  summary: L10n
-  /** Only projects with a full write-up carry a tutorial. */
+  title: string
+  summary: string
+  tags: string[]
+  /** Story and media are shown for any project; the step-by-step part only when hasTutorial. */
+  story: { v1: string; v2: string }
+  gallery: { image: Img; caption: string }[]
+  videoEmbedUrl?: string
   tutorial?: Tutorial
+  cta: Cta
 }
 
 export type Service = {
   key: string
   art: ArtKind
-  name: L10n
+  name: string
   price: string
-  description: L10n
-  highlights: L10n<string[]>
+  description: string
+  highlights: string[]
+}
+
+export type Post = {
+  slug: string
+  title: string
+  excerpt: string
+  cover?: Img
+  art: ArtKind
+  content: SerializedEditorState
+  publishedAt: string | null
+  category: Category | null
+  tags: string[]
+  relatedProject: Project | null
+}
+
+export type Banner = {
+  image?: Img
+  eyebrow: string
+  heading: string
+  body: string
+  primary?: { label: string; url: string }
+  secondary?: { label: string; url: string }
+}
+
+export type SiteConfig = {
+  whatsapp: string
+  tokopedia: string
+  shopee: string
+  footerAbout?: string
+  ctaTitle?: string
+  ctaText?: string
 }
