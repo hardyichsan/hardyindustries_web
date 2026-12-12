@@ -42,7 +42,7 @@ Other scripts: `npm run typecheck`, `npm run build`, `npm run generate:importmap
 | Konten | Artikel blog | Rich text (Lexical), cover, category, tags, related project. Draft and Publish |
 | Konten | Kategori, Jasa | Ordered lists shown on Home and in the footer |
 | Konten | Media, File unduhan | Images (resized to thumb/card/hero), and any file type for downloads (STL, DXF, bin, PDF) |
-| Tampilan | Banner beranda | Hero text, image, buttons, priority, schedule. No active banner: Home shows the featured project |
+| Tampilan | Banner beranda | Hero text, image, buttons, priority, schedule. All active banners in their schedule rotate (max 6, by priority); none active: Home shows the featured project |
 | Tampilan | Pengaturan situs | WhatsApp, Tokopedia, Shopee links and default CTA text |
 
 All text fields that readers see are `localized` (id default, en fallback to id). The English editing UI arrives in Phase 3; the data model is ready now.

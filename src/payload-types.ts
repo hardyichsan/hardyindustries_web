@@ -431,7 +431,7 @@ export interface Service {
   createdAt: string;
 }
 /**
- * Hero di halaman beranda. Yang tampil: banner aktif dengan prioritas tertinggi dan dalam rentang jadwal. Jika tidak ada, beranda memakai project unggulan.
+ * Hero di halaman beranda. Semua banner yang aktif dan dalam rentang jadwal tampil bergantian (maksimal 6), urut dari prioritas tertinggi. Jika tidak ada, beranda memakai project unggulan.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "banners".
@@ -444,7 +444,7 @@ export interface Banner {
   internalName: string;
   active?: boolean | null;
   /**
-   * Angka lebih besar menang jika ada beberapa banner aktif.
+   * Angka lebih besar tampil lebih dulu dalam rotasi.
    */
   priority?: number | null;
   /**

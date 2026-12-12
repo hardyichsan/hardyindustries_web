@@ -185,14 +185,16 @@ export async function getFeaturedProject(locale: Locale = DEFAULT_LOCALE): Promi
   return d ? mapProject(d, s) : null
 }
 
-export async function getActiveBanner(locale: Locale = DEFAULT_LOCALE): Promise<Banner | null> {
+/** All banners that are active and inside their schedule window, highest priority first. */
+export async function getActiveBanners(locale: Locale = DEFAULT_LOCALE, limit = 6): Promise<Banner[]> {
   const p = await payload()
   const now = new Date().toISOString()
   const r = await p.find({
-    collection: 'banners', overrideAccess: false,
+    collection: 'banners',
+    overrideAccess: false,
     locale,
     depth: 1,
-    limit: 1,
+    limit,
     sort: '-priority',
     where: {
       and: [
@@ -202,16 +204,14 @@ export async function getActiveBanner(locale: Locale = DEFAULT_LOCALE): Promise<
       ],
     },
   })
-  const d: BannerDoc | undefined = r.docs[0]
-  if (!d) return null
-  return {
+  return r.docs.map((d: BannerDoc) => ({
     image: img(d.image, 'hero'),
     eyebrow: d.eyebrow ?? '',
     heading: d.heading,
     body: d.body ?? '',
     primary: d.primaryLabel && d.primaryUrl ? { label: d.primaryLabel, url: d.primaryUrl } : undefined,
     secondary: d.secondaryLabel && d.secondaryUrl ? { label: d.secondaryLabel, url: d.secondaryUrl } : undefined,
-  }
+  }))
 }
 
 function mapPost(d: PostDoc, project: Project | null): Post {

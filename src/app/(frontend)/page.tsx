@@ -1,17 +1,14 @@
 import Link from 'next/link'
 import { PostCard } from '@/components/PostCard'
+import { HeroCarousel, type HeroSlide } from '@/components/HeroCarousel'
 import { ProjectCard } from '@/components/ProjectCard'
-import { getActiveBanner, getCategories, getFeaturedProject, getPosts, getProjects, getServices, getSite } from '@/lib/cms'
+import { getActiveBanners, getCategories, getFeaturedProject, getPosts, getProjects, getServices, getSite } from '@/lib/cms'
 import { ui } from '@/lib/dictionary'
 import { DEFAULT_LOCALE as loc, tr } from '@/lib/i18n'
 
-const isExternal = (u: string) => /^https?:\/\//.test(u)
-const A = ({ href, className, style, children }: { href: string; className?: string; style?: React.CSSProperties; children: React.ReactNode }) =>
-  isExternal(href) ? <a className={className} style={style} href={href}>{children}</a> : <Link className={className} style={style} href={href}>{children}</Link>
-
 export default async function HomePage() {
-  const [banner, featured, categories, all, services, posts, site] = await Promise.all([
-    getActiveBanner(loc),
+  const [banners, featured, categories, all, services, posts, site] = await Promise.all([
+    getActiveBanners(loc),
     getFeaturedProject(loc),
     getCategories(loc),
     getProjects({ locale: loc, limit: 100 }),
@@ -21,50 +18,33 @@ export default async function HomePage() {
   ])
   const latest = all.filter((p) => p.slug !== featured?.slug).slice(0, 5)
 
-  // Hero text: an active Banner wins; otherwise the featured project.
-  const hero = banner
-    ? {
-        image: banner.image?.url ?? '/brand/banner.jpg',
-        tag: banner.eyebrow,
-        title: banner.heading,
-        body: banner.body,
-        primary: banner.primary,
-        secondary: banner.secondary,
-      }
-    : {
-        image: '/brand/banner.jpg',
-        tag: featured ? [featured.category?.name, featured.version].filter(Boolean).join(' · ') : '',
-        title: featured?.title ?? 'Hardy Industries',
-        body: featured?.summary ?? '',
-        primary: featured ? { label: tr(ui.seeProject, loc), url: `/projects/${featured.slug}` } : undefined,
-        secondary: { label: tr(ui.orderSimilar, loc), url: site.whatsapp },
-      }
+  // Hero slides: active banners rotate; with none, the featured project is the single slide.
+  const slides: HeroSlide[] = banners.length
+    ? banners.map((b) => ({
+        image: b.image?.url ?? '/brand/banner.jpg',
+        tag: b.eyebrow,
+        title: b.heading,
+        body: b.body,
+        primary: b.primary,
+        secondary: b.secondary,
+      }))
+    : [
+        {
+          image: '/brand/banner.jpg',
+          tag: featured ? [featured.category?.name, featured.version].filter(Boolean).join(' · ') : '',
+          title: featured?.title ?? 'Hardy Industries',
+          body: featured?.summary ?? '',
+          primary: featured ? { label: tr(ui.seeProject, loc), url: `/projects/${featured.slug}` } : undefined,
+          secondary: { label: tr(ui.orderSimilar, loc), url: site.whatsapp },
+        },
+      ]
 
   return (
     <>
-      <section className="hero">
-        <div className="art">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={hero.image} alt="" fetchPriority="high" />
-        </div>
-        <div className="txt">
-          <div className="box">
-            <div>
-              {hero.tag && <span className="tag">{hero.tag}</span>}
-              <h1 style={{ marginTop: 12 }}>{hero.title}</h1>
-              {hero.body && <p>{hero.body}</p>}
-            </div>
-            <div className="btns">
-              {hero.primary && <A className="btn pri" href={hero.primary.url}>{hero.primary.label}</A>}
-              {hero.secondary && (
-                <A className="btn" style={{ background: 'transparent', color: '#fff', borderColor: 'rgba(255,255,255,.5)' }} href={hero.secondary.url}>
-                  {hero.secondary.label}
-                </A>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+      <HeroCarousel
+        slides={slides}
+        labels={{ prev: tr(ui.slidePrev, loc), next: tr(ui.slideNext, loc), go: tr(ui.slideGo, loc) }}
+      />
 
       <section className="band">
         <div className="wrap">
